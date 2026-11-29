@@ -125,6 +125,7 @@ class TestClaudeWorkflows(unittest.TestCase):
         # Robustness guards: missing verdict fails loudly, auto-fix detection uses the checked-out
         # commit, and a parentless subtask (gh api 404 body on stdout) is not mistaken for a story id.
         self.assertIn("hashFiles('pr_review_output.json') == ''", content)
+        self.assertIn("⚠️ **PR Review Failed:**", content)
         self.assertIn('echo "checkout_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"', content)
         self.assertIn('"${CHECKOUT_SHA:-$INITIAL_SHA}"', content)
         self.assertIn('if ! [[ "${STORY:-}" =~ ^[0-9]+$ ]]; then', content)
@@ -148,6 +149,7 @@ class TestClaudeWorkflows(unittest.TestCase):
             '"followup_backlog_issues"',
             "python3 -m unittest discover -s tests",
             "Advisor Mode Guidance",
+            "Headless CI Execution Constraints",
             "run_in_background",
         ):
             self.assertIn(required_token, content)
