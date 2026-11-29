@@ -83,10 +83,11 @@ class TestClaudeWorkflows(unittest.TestCase):
         # Lightweight runner: no Godot download inside pr-review.yml
         self.assertNotIn("Godot_v4.3-stable_linux", content)
 
-        # Claude Opus 5.5 High review & auto-fix action
+        # Claude Opus 5.5 High + Opus Advisor review & auto-fix action
         self.assertIn("uses: anthropics/claude-code-action@v1", content)
+        self.assertIn('settings: \'{"advisorModel": "opus"}\'', content)
         self.assertIn(
-            'claude_args: \'--model claude-opus-5-5 --effort high --allowedTools "Read,Write,Edit,MultiEdit,Grep,Glob,Bash"\'',
+            'claude_args: \'--model claude-opus-5-5 --effort high --advisor opus --permission-mode default --allowedTools "Read,Write,Edit,MultiEdit,Grep,Glob,Bash" --disallowedTools "Agent,Task"\'',
             content,
         )
         self.assertIn(
@@ -124,6 +125,7 @@ class TestClaudeWorkflows(unittest.TestCase):
         # Robustness guards: missing verdict fails loudly, auto-fix detection uses the checked-out
         # commit, and a parentless subtask (gh api 404 body on stdout) is not mistaken for a story id.
         self.assertIn("hashFiles('pr_review_output.json') == ''", content)
+        self.assertIn("⚠️ **PR Review Failed:**", content)
         self.assertIn('echo "checkout_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"', content)
         self.assertIn('"${CHECKOUT_SHA:-$INITIAL_SHA}"', content)
         self.assertIn('if ! [[ "${STORY:-}" =~ ^[0-9]+$ ]]; then', content)
@@ -146,6 +148,9 @@ class TestClaudeWorkflows(unittest.TestCase):
             '"blocking_issues"',
             '"followup_backlog_issues"',
             "python3 -m unittest discover -s tests",
+            "Advisor Mode Guidance",
+            "Headless CI Execution Constraints",
+            "run_in_background",
         ):
             self.assertIn(required_token, content)
 
