@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Upgraded `.github/workflows/pr-review.yml` and `.github/workflows/prompts/pr-review.md` to standard `v1.2.0`: enabled Claude Opus 5.5 (High) + Opus Advisor Mode (`--advisor opus`, `settings: '{"advisorModel": "opus"}'`), backported `v1.1.0` headless CI hardening (`--permission-mode default`, `--disallowedTools "Agent,Task"`, synchronous foreground execution, and missing-verdict PR comment), and updated `tests/test_claude_workflows.py`.
+
 ### Added
 - Integrated Claude GitHub App Workflows (`claude.yml` & Automated `pr-review.yml` Auto-Fix & Squash-Merge Pipeline) (Spec `005-claude-github-app-workflows`):
   - Added `.github/workflows/claude.yml` to support interactive `@claude` mentions across GitHub Issues, Issue Comments, Pull Request Reviews, and Pull Request Review Comments using `anthropics/claude-code-action@v1` (`--model claude-opus-5-5 --effort high`).

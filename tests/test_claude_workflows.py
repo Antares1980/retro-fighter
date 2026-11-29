@@ -83,10 +83,11 @@ class TestClaudeWorkflows(unittest.TestCase):
         # Lightweight runner: no Godot download inside pr-review.yml
         self.assertNotIn("Godot_v4.3-stable_linux", content)
 
-        # Claude Opus 5.5 High review & auto-fix action
+        # Claude Opus 5.5 High + Opus Advisor review & auto-fix action
         self.assertIn("uses: anthropics/claude-code-action@v1", content)
+        self.assertIn('settings: \'{"advisorModel": "opus"}\'', content)
         self.assertIn(
-            'claude_args: \'--model claude-opus-5-5 --effort high --allowedTools "Read,Write,Edit,MultiEdit,Grep,Glob,Bash"\'',
+            'claude_args: \'--model claude-opus-5-5 --effort high --advisor opus --permission-mode default --allowedTools "Read,Write,Edit,MultiEdit,Grep,Glob,Bash" --disallowedTools "Agent,Task"\'',
             content,
         )
         self.assertIn(
@@ -146,6 +147,8 @@ class TestClaudeWorkflows(unittest.TestCase):
             '"blocking_issues"',
             '"followup_backlog_issues"',
             "python3 -m unittest discover -s tests",
+            "Advisor Mode Guidance",
+            "run_in_background",
         ):
             self.assertIn(required_token, content)
 
